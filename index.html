@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#121110" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>Авто-лаунчер — Красноярск</title>
+  <style>
+    :root {
+      --bg-main: #121110;
+      --bg-card: #1c1a17;
+      --bg-card-hover: #26231e;
+      --border: #332e27;
+      --accent: #e5b869;
+      --accent-dim: rgba(229, 184, 105, 0.14);
+      --text-main: #f5efe6;
+      --text-muted: #9e9589;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      overflow: hidden;
+    }
+
+    .dashboard {
+      display: grid;
+      grid-template-rows: 74px 1fr;
+      height: 100vh;
+      padding: 12px;
+      gap: 12px;
+    }
+
+    /* Верхняя панель: кнопки слева под левую руку */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 0 18px;
+      gap: 12px;
+    }
+
+    .status-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .pill-btn {
+      background: #25221d;
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .pill-btn.active {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-dim);
+    }
+
+    .weather-block {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--accent-dim);
+      border: 1px solid rgba(229, 184, 105, 0.3);
+      padding: 8px 16px;
+      border-radius: 12px;
+      cursor: pointer;
+    }
+
+    .weather-temp {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .weather-desc {
+      font-size: 14px;
+      color: var(--text-main);
+      line-height: 1.2;
+    }
+
+    .clock-block {
+      display: flex;
+      align-items: baseline;
+      gap: 14px;
+    }
+
+    .clock-time {
+      font-size: 38px;
+      font-weight: 800;
+      color: var(--accent);
+      letter-spacing: 1px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .clock-date {
+      font-size: 16px;
+      color: var(--text-muted);
+      text-transform: capitalize;
+    }
+
+    /* Основная сетка: слева панель управления, справа карта */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.35fr;
+      gap: 12px;
+      min-height: 0;
+    }
+
+    /* Левая колонка — плитки, радио и заметки */
+    .left-controls {
+      display: grid;
+      grid-template-rows: auto auto 1fr;
+      gap: 12px;
+      min-height: 0;
+    }
+
+    .tiles-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .tile {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 106px;
+      text-decoration: none;
+      color: var(--text-main);
+      cursor: pointer;
+      transition: transform 0.1s, border-color 0.15s;
+    }
+
+    .tile:active {
+      transform: scale(0.98);
+      border-color: var(--accent);
+      background: var(--bg-card-hover);
+    }
+
+    .tile.primary {
+      border-color: rgba(229, 184, 105, 0.45);
+      background: linear-gradient(145deg, #242019 0%, #1c1a17 100%);
+    }
+
+    .tile-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .tile-icon {
+      font-size: 28px;
+    }
+
+    .tile-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 8px;
+      background: var(--accent-dim);
+      color: var(--accent);
+      text-transform: uppercase;
+    }
+
+    .tile-title {
+      font-size: 18px;
+      font-weight: 700;
+      margin-top: 8px;
+    }
+
+    .tile-sub {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* Блок Музыки / Радио */
+    .media-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 12px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .media-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .media-label {
+      font-size: 12px;
+      color: var(--accent);
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .media-station {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .media-controls {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .radio-btn {
+      background: #26231e;
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 11px 8px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      text-decoration: none;
+    }
+
+    .radio-btn.playing {
+      background: var(--accent);
+      color: #121110;
+      border-color: var(--accent);
+    }
+
+    /* Быстрые заметки */
+    .notes-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 12px 16px;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    .notes-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .notes-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .notes-clear {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 13px;
+      cursor: pointer;
+      padding: 4px 8px;
+    }
+
+    .notes-area {
+      flex: 1;
+      width: 100%;
+      background: #141311;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      color: var(--text-main);
+      font-size: 16px;
+      line-height: 1.4;
+      resize: none;
+      outline: none;
+      user-select: text;
+      font-family: inherit;
+    }
+
+    .notes-area:focus {
+      border-color: var(--accent);
+    }
+
+    /* Правая колонка — Яндекс Карты */
+    .map-panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .map-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      gap: 8px;
+    }
+
+    .map-quick-btns {
+      display: flex;
+      gap: 8px;
+    }
+
+    .map-btn {
+      background: #26231e;
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 9px 13px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .map-btn:active {
+      background: var(--accent);
+      color: #121110;
+    }
+
+    .map-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .map-frame-wrap {
+      flex: 1;
+      width: 100%;
+      height: 100%;
+      background: #181715;
+    }
+
+    .map-frame-wrap iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+      filter: invert(90%) hue-rotate(180deg) brightness(95%) contrast(92%);
+    }
+
+    /* Модальное окно настройки ссылки MAX */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 20px;
+    }
+
+    .modal {
+      background: var(--bg-card);
+      border: 1px solid var(--accent);
+      border-radius: 18px;
+      padding: 22px;
+      width: 100%;
+      max-width: 460px;
+    }
+
+    .modal h3 {
+      color: var(--accent);
+      margin-bottom: 10px;
+      font-size: 19px;
+    }
+
+    .modal p {
+      font-size: 14px;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+      line-height: 1.4;
+    }
+
+    .modal input {
+      width: 100%;
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #121110;
+      color: var(--text-main);
+      font-size: 15px;
+      margin-bottom: 14px;
+      user-select: text;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="dashboard">
+    <!-- Верхняя панель -->
+    <header class="topbar">
+      <div class="status-controls">
+        <button class="pill-btn" onclick="toggleFullscreen()" title="На весь экран">⛶</button>
+        <button class="pill-btn active" id="wakeLockBtn" onclick="toggleWakeLock()">☀️ Экран: ВКЛ</button>
+        <div class="pill-btn" id="batteryStatus">🔋 --%</div>
+      </div>
+
+      <div class="weather-block" onclick="fetchWeather()" title="Обновить погоду">
+        <div class="weather-temp" id="weatherTemp">--°</div>
+        <div class="weather-desc" id="weatherDesc">Красноярск<br>Загрузка...</div>
+      </div>
+
+      <div class="clock-block">
+        <div class="clock-date" id="clockDate">Загрузка...</div>
+        <div class="clock-time" id="clockTime">00:00</div>
+      </div>
+    </header>
+
+    <!-- Основная сетка -->
+    <main class="main-grid">
+      <!-- Левая панель управления (под левую руку) -->
+      <section class="left-controls">
+        <div class="tiles-grid">
+          <a class="tile primary" href="https://gladisheff.github.io/CourierKRSK/" target="_blank">
+            <div class="tile-top">
+              <span class="tile-icon">📦</span>
+              <span class="tile-badge">Смена</span>
+            </div>
+            <div>
+              <div class="tile-title">Курьер КРСК</div>
+              <div class="tile-sub">Заказы и пробег</div>
+            </div>
+          </a>
+
+          <div class="tile" onclick="openMaxChat()">
+            <div class="tile-top">
+              <span class="tile-icon">💬</span>
+              <span class="tile-badge" onclick="event.stopPropagation(); openMaxModal();">⚙️ Ссылка</span>
+            </div>
+            <div>
+              <div class="tile-title">Чат в MAX</div>
+              <div class="tile-sub" id="maxSubLabel">Рабочий чат</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Радио и музыка -->
+        <div class="media-card">
+          <div class="media-header">
+            <span class="media-label">Аудио в дорогу</span>
+            <span class="media-station" id="stationName">Выключено</span>
+          </div>
+          <div class="media-controls">
+            <button class="radio-btn" id="btnVesti" onclick="toggleRadio('https://icecast-vgtrk.cdnvideo.ru/vestifm_mp3_192kbps', 'Вести FM', 'btnVesti')">Вести FM</button>
+            <button class="radio-btn" id="btnEuropa" onclick="toggleRadio('https://ep256.hostingradio.ru:8052/europaplus256.mp3', 'Европа+', 'btnEuropa')">Европа+</button>
+            <button class="radio-btn" id="btnDor" onclick="toggleRadio('https://dorognoe.hostingradio.ru:8000/dorognoe', 'Дорожное', 'btnDor')">Дорожное</button>
+            <a class="radio-btn" href="https://music.yandex.ru/" target="_blank">🎵 Музыка</a>
+          </div>
+        </div>
+
+        <!-- Быстрые заметки -->
+        <div class="notes-card">
+          <div class="notes-header">
+            <span class="notes-title">📝 Заметки (домофоны, адреса, дела)</span>
+            <button class="notes-clear" onclick="clearNotes()">Очистить</button>
+          </div>
+          <textarea class="notes-area" id="quickNotes" placeholder="Введите текст... Сохраняется автоматически."></textarea>
+        </div>
+      </section>
+
+      <!-- Правая панель — Яндекс Карты -->
+      <section class="map-panel">
+        <div class="map-toolbar">
+          <div class="map-quick-btns">
+            <a class="map-btn" href="yandexnavi://map_search?text=Красноярск">🧭 Навигатор</a>
+            <a class="map-btn" href="https://yandex.ru/maps/62/krasnoyarsk/search/АЗС/" target="_blank">⛽ АЗС</a>
+            <a class="map-btn" href="https://yandex.ru/maps/62/krasnoyarsk/?l=trf" target="_blank">↗ Карты</a>
+          </div>
+          <div class="map-title">Красноярск · Пробки</div>
+        </div>
+        <div class="map-frame-wrap">
+          <iframe src="https://yandex.ru/map-widget/v1/?ll=92.852572%2C56.010563&z=12&l=map%2Ctrf" allowfullscreen="true"></iframe>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Аудиоплеер -->
+  <audio id="audioPlayer" preload="none"></audio>
+
+  <!-- Модальное окно ссылки MAX -->
+  <div class="modal-backdrop" id="maxModal" onclick="if(event.target===this) closeMaxModal()">
+    <div class="modal">
+      <h3>Ссылка на чат в MAX</h3>
+      <p>Вставь прямую ссылку на нужный чат или канал в мессенджере MAX, чтобы открывать его одним нажатием.</p>
+      <input type="url" id="maxUrlInput" placeholder="https://max.ru/..." />
+      <div class="modal-actions">
+        <button class="pill-btn" onclick="closeMaxModal()">Отмена</button>
+        <button class="pill-btn active" onclick="saveMaxUrl()">Сохранить</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // 1. Часы и дата
+    function updateClock() {
+      const now = new Date();
+      const hours = String(now.getHours()).padStart(2, '0');
+      const minutes = String(now.getMinutes()).padStart(2, '0');
+      document.getElementById('clockTime').textContent = `${hours}:${minutes}`;
+
+      const options = { weekday: 'short', day: 'numeric', month: 'long' };
+      document.getElementById('clockDate').textContent = now.toLocaleDateString('ru-RU', options);
+    }
+    updateClock();
+    setInterval(updateClock, 1000);
+
+    // 2. Погода в Красноярске
+    async function fetchWeather() {
+      try {
+        const res = await fetch('https://api.open-meteo.com/v1/forecast?latitude=56.0184&longitude=92.8672&current_weather=true');
+        const data = await res.json();
+        const temp = Math.round(data.current_weather.temperature);
+        const sign = temp > 0 ? '+' : '';
+        const code = data.current_weather.weathercode;
+
+        let desc = 'Ясно';
+        if (code >= 1 && code <= 3) desc = 'Облачно';
+        else if (code >= 45 && code <= 48) desc = 'Туман';
+        else if (code >= 51 && code <= 67) desc = 'Осадки';
+        else if (code >= 71 && code <= 77) desc = 'Снег';
+        else if (code >= 80 && code <= 86) desc = 'Снегопад';
+
+        document.getElementById('weatherTemp').textContent = `${sign}${temp}°`;
+        document.getElementById('weatherDesc').innerHTML = `Красноярск<br>${desc}`;
+      } catch (e) {
+        document.getElementById('weatherDesc').innerHTML = `Красноярск<br>Нет сети`;
+      }
+    }
+    fetchWeather();
+    setInterval(fetchWeather, 15 * 60 * 1000);
+
+    // 3. Заряд батареи
+    if ('getBattery' in navigator) {
+      navigator.getBattery().then(battery => {
+        function updateBattery() {
+          const level = Math.round(battery.level * 100);
+          const icon = battery.charging ? '⚡' : '🔋';
+          document.getElementById('batteryStatus').textContent = `${icon} ${level}%`;
+        }
+        updateBattery();
+        battery.addEventListener('levelchange', updateBattery);
+        battery.addEventListener('chargingchange', updateBattery);
+      });
+    } else {
+      document.getElementById('batteryStatus').style.display = 'none';
+    }
+
+    // 4. Защита от засыпания экрана
+    let wakeLock = null;
+    async function requestWakeLock() {
+      try {
+        if ('wakeLock' in navigator) {
+          wakeLock = await navigator.wakeLock.request('screen');
+          document.getElementById('wakeLockBtn').textContent = '☀️ Экран: ВКЛ';
+          document.getElementById('wakeLockBtn').classList.add('active');
+        }
+      } catch (err) {
+        document.getElementById('wakeLockBtn').textContent = '🌙 Экран: АВТО';
+        document.getElementById('wakeLockBtn').classList.remove('active');
+      }
+    }
+    function toggleWakeLock() {
+      if (wakeLock) {
+        wakeLock.release();
+        wakeLock = null;
+        document.getElementById('wakeLockBtn').textContent = '🌙 Экран: АВТО';
+        document.getElementById('wakeLockBtn').classList.remove('active');
+      } else {
+        requestWakeLock();
+      }
+    }
+    requestWakeLock();
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && wakeLock !== null) requestWakeLock();
+    });
+
+    // 5. Полноэкранный режим
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      } else {
+        document.exitFullscreen().catch(() => {});
+      }
+    }
+
+    // 6. Мессенджер MAX
+    const MAX_STORAGE_KEY = 'car_launcher_max_url';
+    function openMaxChat() {
+      const savedUrl = localStorage.getItem(MAX_STORAGE_KEY);
+      if (savedUrl) {
+        window.open(savedUrl, '_blank');
+      } else {
+        openMaxModal();
+      }
+    }
+    function openMaxModal() {
+      document.getElementById('maxUrlInput').value = localStorage.getItem(MAX_STORAGE_KEY) || '';
+      document.getElementById('maxModal').style.display = 'flex';
+    }
+    function closeMaxModal() {
+      document.getElementById('maxModal').style.display = 'none';
+    }
+    function saveMaxUrl() {
+      const val = document.getElementById('maxUrlInput').value.trim();
+      if (val) {
+        localStorage.setItem(MAX_STORAGE_KEY, val);
+        document.getElementById('maxSubLabel').textContent = 'Чат привязан ✓';
+      } else {
+        localStorage.removeItem(MAX_STORAGE_KEY);
+        document.getElementById('maxSubLabel').textContent = 'Нажмите для настройки';
+      }
+      closeMaxModal();
+    }
+    if (localStorage.getItem(MAX_STORAGE_KEY)) {
+      document.getElementById('maxSubLabel').textContent = 'Чат привязан ✓';
+    }
+
+    // 7. Онлайн-радио
+    const audioPlayer = document.getElementById('audioPlayer');
+    let currentBtnId = null;
+
+    function toggleRadio(url, name, btnId) {
+      if (currentBtnId === btnId && !audioPlayer.paused) {
+        audioPlayer.pause();
+        document.getElementById(btnId).classList.remove('playing');
+        document.getElementById('stationName').textContent = 'На паузе';
+        currentBtnId = null;
+        return;
+      }
+
+      document.querySelectorAll('.radio-btn').forEach(b => b.classList.remove('playing'));
+      audioPlayer.src = url;
+      audioPlayer.play().then(() => {
+        document.getElementById(btnId).classList.add('playing');
+        document.getElementById('stationName').textContent = `В эфире: ${name}`;
+        currentBtnId = btnId;
+      }).catch(() => {
+        document.getElementById('stationName').textContent = 'Ошибка потока';
+      });
+    }
+
+    // 8. Автосохранение заметок
+    const NOTES_KEY = 'car_launcher_notes';
+    const notesArea = document.getElementById('quickNotes');
+    notesArea.value = localStorage.getItem(NOTES_KEY) || '';
+    notesArea.addEventListener('input', () => {
+      localStorage.setItem(NOTES_KEY, notesArea.value);
+    });
+    function clearNotes() {
+      if (confirm('Очистить все заметки?')) {
+        notesArea.value = '';
+        localStorage.removeItem(NOTES_KEY);
+      }
+    }
+  </script>
+</body>
+</html>
